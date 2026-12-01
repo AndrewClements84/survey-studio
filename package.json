@@ -1,0 +1,46 @@
+{
+  "name": "@andrewclements84/survey-studio",
+  "version": "0.1.0-alpha.1",
+  "description": "Beautiful, embeddable surveys and a visual JSON editor.",
+  "type": "module",
+  "license": "MIT",
+  "files": ["dist", "public/brand", "examples"],
+  "sideEffects": ["**/*.css", "dist/embed/survey-studio.js"],
+  "exports": {
+    ".": { "types": "./dist/index.d.ts", "import": "./dist/index.js" },
+    "./react": { "types": "./dist/react/index.d.ts", "import": "./dist/react/index.js" },
+    "./editor": { "types": "./dist/editor/index.d.ts", "import": "./dist/editor/index.js" },
+    "./styles.css": "./dist/styles.css",
+    "./embed": "./dist/embed/survey-studio.js"
+  },
+  "scripts": {
+    "dev": "vite --host 127.0.0.1",
+    "typecheck": "tsc --noEmit",
+    "test": "vitest run",
+    "build:lib": "vite build --config vite.lib.config.ts && tsc -p tsconfig.lib.json && node scripts/copy-styles.mjs && vite build --config vite.embed.config.ts",
+    "build:demo": "vite build",
+    "build": "npm run typecheck && npm run build:lib && npm run build:demo && node scripts/write-example.mjs",
+    "build:standalone": "npm run build:demo && node scripts/standalone.mjs",
+    "preview": "vite preview --host 127.0.0.1",
+    "prepack": "npm run typecheck && npm run build:lib"
+  },
+  "peerDependencies": { "react": "^18.3.0 || ^19.0.0", "react-dom": "^18.3.0 || ^19.0.0" },
+  "dependencies": { "zod": "4.6.7" },
+  "devDependencies": {
+    "@testing-library/react": "^16.3.0",
+    "@testing-library/user-event": "^14.6.1",
+    "@types/node": "^22.0.0",
+    "@types/react": "^19.0.0",
+    "@types/react-dom": "^19.0.0",
+    "@vitejs/plugin-react": "6.3.0",
+    "jsdom": "^27.0.0",
+    "react": "19.3.1",
+    "react-dom": "19.3.1",
+    "typescript": "~5.9.3",
+    "vite": "8.4.0",
+    "vitest": "5.1.2"
+  },
+  "repository": { "type": "git", "url": "https://github.com/AndrewClements84/survey-studio.git" },
+  "engines": { "node": ">=22.12.0" },
+  "publishConfig": { "access": "public" }
+}

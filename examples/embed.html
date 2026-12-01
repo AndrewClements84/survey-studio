@@ -1,0 +1,25 @@
+<!doctype html>
+<html lang="en">
+<head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Survey Studio · script embed</title>
+<style>body{margin:0;padding:40px 20px;background:#f3f2fa;font:16px/1.6 system-ui,sans-serif;color:#252344}main{max-width:680px;margin:auto}pre{white-space:pre-wrap;overflow-wrap:anywhere}button{font:inherit;margin:0 0 20px;padding:8px 15px;border:1px solid #b7abd8;border-radius:8px;background:white;cursor:pointer}</style></head>
+<body><main><button id="plan">Enable Pro context</button><survey-studio id="survey"></survey-studio><pre id="result" role="status"></pre></main>
+<!-- Build first. Serve the repository over HTTP; see README. In production, self-host this file. -->
+<script src="../dist/embed/survey-studio.js"></script>
+<script type="module">
+  const survey = document.querySelector('#survey');
+  const response = await fetch('./feedback.json');
+  if (!response.ok) throw new Error('Could not load the template.');
+  survey.template = await response.json();
+  survey.context = { plan: 'free', flags: { member: true } };
+  document.querySelector('#plan').addEventListener('click', () => survey.setContext({plan:'pro'}));
+  // For real persistence, assign an async hook that rejects on failure:
+  // survey.onSubmit = async submission => {
+  //   const saved = await fetch('/api/responses', {method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(submission)});
+  //   if (!saved.ok) throw new Error('We could not save your response. Please try again.');
+  // };
+  survey.addEventListener('survey-complete', event => {
+    document.querySelector('#result').textContent = JSON.stringify(event.detail,null,2);
+  });
+  // Use <survey-studio mode="editor"> with the same template property for an embedded editor.
+  // Listen for template-change to persist the template in your own application.
+</script></body></html>

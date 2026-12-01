@@ -1,0 +1,14 @@
+import { readFile, writeFile } from 'node:fs/promises';
+import { resolve } from 'node:path';
+const root = new URL('../',import.meta.url);
+const html = await readFile(new URL('demo-dist/index.html',root),'utf8');
+const jsPath = html.match(/<script[^>]*src="([^"]+)"[^>]*><\/script>/)?.[1];
+const cssPath = html.match(/<link[^>]*href="([^"]+\.css)"[^>]*>/)?.[1];
+if (!jsPath || !cssPath) throw new Error('Build the demo before creating a standalone preview.');
+const logo = `data:image/svg+xml,${encodeURIComponent(await readFile(new URL('public/brand/mark.svg',root),'utf8'))}`;
+const js = (await readFile(new URL(`demo-dist/${jsPath.replace(/^\.\//,'')}`,root),'utf8')).replaceAll('./brand/mark.svg',logo).replace(/<\/script/gi,'<\\/script');
+const css = await readFile(new URL(`demo-dist/${cssPath.replace(/^\.\//,'')}`,root),'utf8');
+const output = html.replace(/<script[^>]*src="[^"]+"[^>]*><\/script>/,() => `<script type="module">${js}</script>`).replace(/<link[^>]*href="[^"]+\.css"[^>]*>/,() => `<style>${css}</style>`).replace(/href="(?:\.\/|\/)brand\/mark.svg"/,() => `href="${logo}"`);
+const destination = resolve(process.argv[2] ?? 'demo-dist/survey-studio.html');
+await writeFile(destination,output);
+console.log(`Standalone preview: ${destination}`);
