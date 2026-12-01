@@ -69,6 +69,7 @@ textarea.ss-input{resize:vertical;min-height:100px}
 .ss-outline-screen small{display:block;font-size:10px;font-weight:400;color:#898297;margin-top:3px}
 .ss-outline-screen.is-active{background:#ece9fb;border-color:#e1dbf7;color:#5544bf}
 .ss-node-icon{width:29px;height:29px;background:#e8e3fa;border:1px solid #dcd5f6;border-radius:8px;display:grid;place-items:center;font-size:26px;font-weight:400;color:#7863c3;flex-shrink:0}
+.ss-node-icon svg{display:block;width:21px;height:21px}
 .ss-node-icon.ss-end-icon{font-size:17px;background:#e0f3e9;border-color:#d2e9df;color:#3c7763}
 .ss-outline-panels{display:grid;gap:22px}
 .ss-panel-node{background:none;border:0;display:flex;align-items:center;gap:8px;width:100%;text-align:left;padding:7px 2px;font-size:11px!important;font-weight:600!important;color:#514a63;border-radius:5px}
