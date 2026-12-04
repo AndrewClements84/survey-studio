@@ -1,5 +1,5 @@
 import { afterEach, describe, expect, it } from 'vitest';
-import { cleanup, fireEvent, render, screen } from '@testing-library/react';
+import { cleanup, fireEvent, render, screen, within } from '@testing-library/react';
 import { useState } from 'react';
 import { SurveyEditor } from '../src/editor';
 import { exampleTemplate } from '../src/core/example';
@@ -26,7 +26,7 @@ describe('embeddable editor', () => {
     fireEvent.click(screen.getByRole('button',{name:/What should we call you/}));
     fireEvent.change(screen.getByLabelText('Question'),{target:{value:'Your first name?'}});
     expect(latest.panels[0].questions[0].title).toBe('Your first name?');
-    fireEvent.click(screen.getByRole('button',{name:/First, a little about you/}));
+    fireEvent.click(within(screen.getByRole('complementary',{name:'Survey structure'})).getByRole('button',{name:/First, a little about you/}));
     fireEvent.change(screen.getByLabelText('Questions per page'),{target:{value:'1'}});
     expect(latest.panels[0].questionsPerPage).toBe(1);
     expect(() => parseTemplate(latest)).not.toThrow();

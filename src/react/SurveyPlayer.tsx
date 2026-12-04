@@ -87,7 +87,7 @@ export function SurveyPlayer({ template, context = emptyContext, initialAnswers 
   </div>;
 }
 
-function QuestionField({ question: q, value, error, disabled, onChange }: { question: Question; value?: Answer; error?: string; disabled: boolean; onChange: (value: Answer) => void }) {
+export function QuestionField({ question: q, value, error, disabled, onChange }: { question: Question; value?: Answer; error?: string; disabled: boolean; onChange: (value: Answer) => void }) {
   const uid = useId();
   const titleId = `${uid}-title`, helpId = `${uid}-help`, errorId = `${uid}-error`;
   const describedBy = [q.description && helpId, error && errorId].filter(Boolean).join(' ') || undefined;

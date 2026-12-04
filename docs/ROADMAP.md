@@ -14,12 +14,12 @@
 
 ## Increment 2 · authoring experience
 
-- [ ] Undo/redo with a visible history.
+- [x] Undo/redo with a visible history, grouped typing, shortcuts and recoverable template imports.
 - [ ] Drag reordering with keyboard alternatives and dependency explanations.
 - [ ] Visual nested all/any/not rule groups. Imported composite conditions already run and round-trip; today they are edited through JSON.
 - [ ] Branch journey map, rule simulation and reachable-page diagnostics.
-- [ ] Click a question in the preview to inspect it; jump preview to selected panel.
-- [ ] A structured validation summary that links errors to fields.
+- [x] Click a question in the preview to inspect it; jump preview to selected panel. Separate Design and Test flow views.
+- [x] A structured validation summary that links errors to fields, with inline errors and export focus.
 - [ ] Fonts, spacing, component states, layouts and richer branding controls.
 
 ## Increment 3 · integration and adoption

@@ -1,6 +1,6 @@
 {
   "name": "@andrewclements84/survey-studio",
-  "version": "0.1.0-alpha.1",
+  "version": "0.1.0-alpha.2",
   "description": "Beautiful, embeddable surveys and a visual JSON editor.",
   "type": "module",
   "license": "MIT",

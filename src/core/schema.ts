@@ -3,7 +3,7 @@ import { z } from 'zod';
 const id = z.string().regex(/^[a-zA-Z][a-zA-Z0-9_-]{0,63}$/, 'Use a letter followed by letters, numbers, hyphens or underscores.').refine(v => !['constructor', 'prototype', '__proto__'].includes(v), 'Reserved identifier.');
 const text = z.string().max(10000);
 const hex = z.string().regex(/^#[\da-fA-F]{6}$/, 'Use a six-digit hex colour.');
-const path = z.string().max(200).regex(/^[a-zA-Z][a-zA-Z0-9_.-]*$/).refine(v => v.split('.').every(k => !['constructor','prototype','__proto__'].includes(k)), 'Reserved context path.');
+const path = z.string().max(200).regex(/^[a-zA-Z][a-zA-Z0-9_-]*(?:\.[a-zA-Z0-9_-]+)*$/, 'Use a key such as plan or flags.member.').refine(v => v.split('.').every(k => !['constructor','prototype','__proto__'].includes(k)), 'Reserved context path.');
 export type Scalar = string | number | boolean | null;
 export type Answer = Scalar | string[];
 export type Answers = Record<string, Answer>;
@@ -15,7 +15,7 @@ export type Condition =
   | { not: Condition };
 const scalar = z.union([z.string().max(10000), z.number().finite(), z.boolean(), z.null()]);
 export const conditionSchema: z.ZodType<Condition> = z.lazy(() => z.union([
-  z.object({ source: z.enum(['answer','context']), key: path, operator: z.enum(['equals','notEquals','contains','exists']), value: scalar.optional() }).strict().superRefine((c, ctx) => { if (c.operator !== 'exists' && c.value === undefined) ctx.addIssue({ code: 'custom', message: 'A comparison value is required.' }); }),
+  z.object({ source: z.enum(['answer','context']), key: path, operator: z.enum(['equals','notEquals','contains','exists']), value: scalar.optional() }).strict().superRefine((c, ctx) => { if (c.operator !== 'exists' && c.value === undefined) ctx.addIssue({ code: 'custom', path:['value'], message: 'A comparison value is required.' }); }),
   z.object({ all: z.array(conditionSchema).min(1).max(20) }).strict(),
   z.object({ any: z.array(conditionSchema).min(1).max(20) }).strict(),
   z.object({ not: conditionSchema }).strict(),
@@ -37,8 +37,9 @@ export const questionSchema = z.object({
   visibleWhen: conditionSchema.optional(),
   colours: z.object({ primary: hex.optional(), surface: hex.optional(), text: hex.optional() }).optional(),
 }).superRefine((q, ctx) => {
-  if (['radio','select','checkbox'].includes(q.type) && !q.options?.length) ctx.addIssue({ code: 'custom', message: 'Choice questions need at least one option.' });
-  if (q.options && new Set(q.options.map(o => o.value)).size !== q.options.length) ctx.addIssue({ code: 'custom', message: 'Option values must be unique.' });
+  if (['radio','select','checkbox'].includes(q.type) && !q.options?.length) ctx.addIssue({ code: 'custom', path:['options'], message: 'Add at least one answer option.' });
+  const seen = new Set<string>();
+  q.options?.forEach((o, i) => { if (seen.has(o.value)) ctx.addIssue({ code:'custom', path:['options',i,'value'], message:'Option values must be unique.' }); seen.add(o.value); });
 });
 export type Question = z.infer<typeof questionSchema>;
 export const templateSchema = z.object({
@@ -55,29 +56,29 @@ export const templateSchema = z.object({
   const ids = new Set<string>();
   const questions = new Map<string, { panel: number; position: number }>();
   t.panels.forEach((p, pi) => {
-    if (ids.has(p.id)) ctx.addIssue({ code:'custom', message: `Duplicate identifier: ${p.id}` });
+    if (ids.has(p.id)) ctx.addIssue({ code:'custom', path:['panels',pi,'id'], message: `Duplicate identifier: ${p.id}` });
     ids.add(p.id);
     p.questions.forEach((q, qi) => {
-      if (ids.has(q.id)) ctx.addIssue({ code:'custom', message: `Duplicate identifier: ${q.id}` });
+      if (ids.has(q.id)) ctx.addIssue({ code:'custom', path:['panels',pi,'questions',qi,'id'], message: `Duplicate identifier: ${q.id}` });
       ids.add(q.id); questions.set(q.id, { panel: pi, position: qi });
     });
   });
-  function references(c: Condition | undefined, panel: number, position: number) {
+  function references(c: Condition | undefined, panel: number, position: number, location: (string|number)[]) {
     if (!c) return;
-    if ('all' in c) return c.all.forEach(child => references(child, panel, position));
-    if ('any' in c) return c.any.forEach(child => references(child, panel, position));
-    if ('not' in c) return references(c.not, panel, position);
+    if ('all' in c) return c.all.forEach((child,i) => references(child, panel, position, [...location,'all',i]));
+    if ('any' in c) return c.any.forEach((child,i) => references(child, panel, position, [...location,'any',i]));
+    if ('not' in c) return references(c.not, panel, position, [...location,'not']);
     if (c.source === 'answer') {
       const q = questions.get(c.key);
-      if (!q || q.panel > panel || (q.panel === panel && q.position >= position)) ctx.addIssue({ code:'custom', message: `Answer condition must reference an earlier question: ${c.key}` });
+      if (!q || q.panel > panel || (q.panel === panel && q.position >= position)) ctx.addIssue({ code:'custom', path:[...location,'key'], message: `Answer condition must reference an earlier question: ${c.key}` });
     }
   }
   t.panels.forEach((p, pi) => {
-    references(p.visibleWhen, pi, -1);
-    p.questions.forEach((q, qi) => references(q.visibleWhen, pi, qi));
-    p.branches?.forEach(b => {
-      references(b.when, pi, Infinity);
-      if (t.panels.findIndex(target => target.id === b.target) <= pi) ctx.addIssue({ code:'custom', message:'Branches must target a later, existing panel.' });
+    references(p.visibleWhen, pi, -1, ['panels',pi,'visibleWhen']);
+    p.questions.forEach((q, qi) => references(q.visibleWhen, pi, qi, ['panels',pi,'questions',qi,'visibleWhen']));
+    p.branches?.forEach((b, bi) => {
+      references(b.when, pi, Infinity, ['panels',pi,'branches',bi,'when']);
+      if (t.panels.findIndex(target => target.id === b.target) <= pi) ctx.addIssue({ code:'custom', path:['panels',pi,'branches',bi,'target'], message:'Branches must target a later, existing panel.' });
     });
   });
 });

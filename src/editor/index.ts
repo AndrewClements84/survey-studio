@@ -1,1 +1,1 @@
-export { SurveyEditor, type SurveyEditorProps } from './SurveyEditor';
+export { SurveyEditor, type SurveyEditorProps, type SurveyEditorHandle } from './SurveyEditor';

@@ -18,7 +18,10 @@ Template JSON ── parseTemplate ── TypeScript engine
 - `src/core/engine.ts`: typed conditions, visibility, forward branching, pagination, sanitised answers, and submission validation. No React or DOM dependency.
 - `src/core/theme.ts`: serialisable theme tokens, CSS custom properties, and colour contrast calculation.
 - `src/react/SurveyPlayer.tsx`: state, navigation, keyboard-friendly controls, async completion, and presentation.
-- `src/editor/SurveyEditor.tsx`: controlled visual editor with outline, content, themes, conditions and preview. Persistence belongs to the host.
+- `src/editor/SurveyEditor.tsx`: controlled visual editor with outline, content, themes, conditions, issue navigation and preview. Persistence belongs to the host.
+- `src/editor/history.ts`: session history recorded after controlled host acknowledgement, grouped typing, undo/redo and external replacement tracking.
+- `src/editor/SurveyDesignPreview.tsx`: authored-page inspection independent of answer validation and branching. Test flow uses the unchanged respondent player.
+- `src/editor/ValidationFields.tsx` and `src/core/validation.ts`: exact error paths, human-readable diagnostics and accessible field messages.
 - `src/embed/index.tsx`: `survey-studio` custom element with isolated styles and host-facing properties/events.
 - `demo/`: reference editor application. It autosaves valid templates to browser local storage; it holds responses in memory only.
 
@@ -31,6 +34,14 @@ Panel branches run after that panel's questions are evaluated. The first matchin
 Back navigation follows the current visible flow. If the current page becomes unreachable, navigation falls back to the first visible page. Completion validates all currently reachable required questions and returns a fresh timestamp and the sanitised answer object. Parent context is deliberately omitted from that payload.
 
 No template contains JavaScript, HTML, network endpoints, or executable expressions. Text renders as text. Colours are validated six-digit hex values. Visibility is presentation logic; the host must validate responses and enforce permissions on its own server.
+
+## Authoring state
+
+The editor records up to 50 accepted changes in memory. A continuous edit to the same field is grouped until blur, navigation or a pause of one second. Structural actions are discrete. Replacements from the parent, including imports, become an undoable change; a new edit after undo discards the redo branch. Template JSON contains no history or UI state.
+
+Design preview follows definition order and shows all questions, including conditional and currently unreachable questions. It never creates responses. Outline selection resolves its authored page; click-to-inspect focuses the matching settings field. Test flow uses the respondent engine and actual parent context. Invalid drafts cannot enter Test flow; fixing issues does not silently restart it.
+
+Schema refinements attach errors to the offending reference or option. The editor uses these paths to choose the correct panel/question and Content, Theme or Logic tab, then focuses the field. `getTemplateIssues` exposes the same diagnostics to hosts without changing `parseTemplate` or schema version 1.
 
 ## Themes and styles
 

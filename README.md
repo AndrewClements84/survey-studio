@@ -4,7 +4,7 @@
 
 Beautiful, embeddable surveys and a visual editor. Thoughtful defaults, portable JSON templates, adaptive flows, and colours that feel like your brand.
 
-**Alpha · first working increment.** The code builds and runs locally. The npm package is not published yet; install from a local package tarball or use the self-hosted script build. API and template shape may change before v1.
+**Alpha · authoring increment.** The code builds and runs locally. The npm package is not published yet; install from a local package tarball or use the self-hosted script build. API and template shape may change before v1.
 
 ## Try the studio
 
@@ -17,7 +17,13 @@ npm ci
 npm run dev
 ```
 
-Open the printed local URL. Edit the welcome screen, questions, panels, or ending. Use **Theme** for colour pickers, hex inputs, named swatches, four presets, per-question overrides, corners, and transition settings. Use **Logic** on a question or panel to add a condition or forward branch. Toggle **Pro** above the preview to supply a parent context value.
+Open the printed local URL. Edit the welcome screen, questions, panels, or ending. Use **Theme** for colour pickers, hex inputs, named swatches, four presets, per-question overrides, corners, and transition settings. Use **Logic** on a question or panel to add a condition or forward branch. Use **Design** to inspect any question or panel, including conditional ones. Choose **Test flow** to try the real branching and required-answer checks. Toggle **Pro** above the preview to supply a parent context value during testing.
+
+**Undo** and **Redo** cover visual edits, deletions, reordering and imported/replaced templates. Continuous typing in one field is grouped; leaving a field ends that group. Open **History** to see recent changes. Up to 50 changes are kept for the current editor session; reloading starts a new history. Ctrl/Cmd+Z and Ctrl/Cmd+Shift+Z work while focus is inside the editor (Ctrl+Y also redoes). Local palette-name fields and Test flow inputs keep native text undo.
+
+Selecting an outline item jumps to its authored preview page. Click a preview question or panel heading to open and focus its settings. Conditional questions remain visible in Design with a clear label; they follow conditions in Test flow.
+
+Invalid fields have inline messages. Open the issue summary to jump directly to the right field or condition. Exporting an invalid draft opens the first issue; Test flow is unavailable until the template is valid.
 
 Valid template drafts autosave to this browser. **Export template** downloads JSON, **Import** loads it again, and **JSON** opens the validated code editor. Preview responses remain in memory and are available through **View last response** after completion. No backend or telemetry is configured.
 
@@ -27,7 +33,9 @@ Valid template drafts autosave to this browser. **Export template** downloads JS
 - Short/long text, radio choices, dropdowns, checkboxes and 1–5 ratings.
 - Required answers, conditional visibility and forward panel branches.
 - Context supplied by the embedding application, separate from answers.
-- Reordering that preserves condition dependencies.
+- Reordering that preserves condition dependencies, with undo/redo and visible history.
+- Design preview navigation, click-to-inspect, and a separate Test flow mode.
+- Inline validation and an issue summary that focuses the field needing attention.
 - Global colour tokens, named custom swatches and per-question colour overrides.
 - Fade, slide and instant transitions, respecting reduced-motion preferences.
 - Responsive preview, semantic form controls and keyboard navigation.
@@ -42,7 +50,7 @@ Build a local package, then install the `.tgz` path in your consuming applicatio
 npm run build
 npm pack
 # In the consuming application:
-npm install /path/to/andrewclements84-survey-studio-0.1.0-alpha.1.tgz
+npm install /path/to/andrewclements84-survey-studio-0.1.0-alpha.2.tgz
 ```
 
 ```tsx
@@ -80,7 +88,9 @@ const [template, setTemplate] = useState(() => parseTemplate(definition));
 // Validate with parseTemplate(template) before storing or publishing a draft.
 ```
 
-`SurveyEditor` includes its outline, inspector, and live player preview. Keep the draft in your own state and choose when and where to save it. Import the same stylesheet as the player. Neither component requires a Tailwind build.
+`SurveyEditor` includes its outline, inspector, history controls, Design preview and Test flow. External changes to `value`, such as JSON imports, are recorded as a single undoable replacement. Only changes accepted by the controlled host are added to history. A forwarded ref exposes `undo()`, `redo()` and `focusValidation()` through the exported `SurveyEditorHandle` type.
+
+For validation outside the editor, import `getTemplateIssues(input)` and `describeTemplatePath(path)` from the core entry point. Issues contain a human-readable `message` and an exact `path`, such as `["panels", 1, "questions", 0, "options", 2, "value"]`. `parseTemplate` still rejects invalid definitions at the boundary. Keep the draft in your own state and choose when and where to save it. Import the same stylesheet as the player. Neither component requires a Tailwind build.
 
 ## Use with a script tag
 
@@ -153,7 +163,7 @@ The standalone HTML embeds its JavaScript, CSS, and logo, so it can be opened di
 
 ## What comes next
 
-This increment establishes the reusable contract. Undo/redo, drag reordering, a nested visual rule builder, a journey map, custom question renderers, richer theme controls and npm/CDN publication are next. See [the roadmap](docs/ROADMAP.md) and [architecture](docs/ARCHITECTURE.md).
+The reusable contract now includes the first authoring improvements. Drag reordering, a nested visual rule builder, a journey map, custom question renderers, richer theme controls and npm/CDN publication remain next. See [the roadmap](docs/ROADMAP.md) and [architecture](docs/ARCHITECTURE.md).
 
 Host applications own response storage, identity, consent, and server-side validation. Parent flags control presentation and are not an authorisation boundary. There is no hosted survey service in this repository.
 
